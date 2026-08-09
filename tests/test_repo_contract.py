@@ -23,7 +23,14 @@ for pattern in ["build/", "dist/", "*.keystore", ".gradle/"]:
     assert pattern in ignore, f".gitignore missing: {pattern}"
 
 workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-for token in ["permissions:", "contents: read", "sdkmanager", "./test.sh", "persist-credentials: false"]:
+for token in [
+    "permissions:",
+    "contents: read",
+    'cmdline-tools/latest/bin/sdkmanager',
+    '"$SDKMANAGER"',
+    "./test.sh",
+    "persist-credentials: false",
+]:
     assert token in workflow, f"CI workflow missing: {token}"
 for action in ["actions/checkout", "actions/setup-java", "actions/upload-artifact"]:
     assert f"{action}@v4" not in workflow, f"CI action is not commit-pinned: {action}"
