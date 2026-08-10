@@ -9,7 +9,6 @@ import android.widget.Toast;
 
 @SuppressWarnings("deprecation")
 public final class PasteActivity extends Activity implements UploadTask.Listener {
-    private static final String PASTE_ENDPOINT = "https://paste.rs/";
     private static final String TEXT_PLAIN = "text/plain";
 
     private UploadTask task;
@@ -34,7 +33,8 @@ public final class PasteActivity extends Activity implements UploadTask.Listener
 
         final PasteClient client;
         try {
-            client = new PasteClient(PASTE_ENDPOINT);
+            String endpoint = getString(R.string.paste_endpoint);
+            client = new PasteClient(endpoint);
         } catch (Exception error) {
             finishWithToast("Pastey failed — try again", Toast.LENGTH_LONG);
             return;

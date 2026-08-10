@@ -22,3 +22,7 @@ captures/
 .DS_Store
 *.swp
 *~
+
+# Worker (Cloudflare)
+worker/node_modules/
+.wrangler/

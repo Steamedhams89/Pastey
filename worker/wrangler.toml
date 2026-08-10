@@ -1,0 +1,20 @@
+name = "pastey-worker"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# KV namespace binding — create it first:
+#   npx wrangler kv:namespace create PASTES
+# Then paste the returned id below (or use --env for separate staging/prod).
+[[kv_namespaces]]
+binding = "PASTES"
+id = "YOUR_KV_NAMESPACE_ID"
+
+# Optional: override default 7-day TTL
+# [vars]
+# PASTE_TTL_SECONDS = "604800"
+
+# See worker/package.json for scripts (deploy, test).
+# Quick start:
+#   cd worker && npx wrangler kv:namespace create PASTES
+#   # paste the returned id into the [[kv_namespaces]] block above
+#   npx wrangler deploy
