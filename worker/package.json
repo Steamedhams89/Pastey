@@ -1,0 +1,14 @@
+{
+  "name": "pastey-worker",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "paste.rs-compatible paste service for Cloudflare Workers + KV",
+  "main": "src/index.js",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node test/worker.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}

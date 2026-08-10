@@ -41,12 +41,44 @@ Pastey is deliberately small:
 
 - `ACTION_PROCESS_TEXT` provides selected text.
 - `ACTION_SEND` provides the share-sheet fallback.
-- `HttpURLConnection` posts the exact UTF-8 text to `https://paste.rs/`.
+- `HttpURLConnection` posts the exact UTF-8 text to the configured paste endpoint (default: `https://paste.rs/`).
 - Android's `ClipboardManager` receives the returned HTTPS URL.
 - A retained one-shot upload task survives configuration changes without creating duplicate pastes.
 - A transparent Activity exits immediately after success or failure.
 
 There are no runtime libraries and no Gradle dependency graph. The build uses the Android SDK tools directly.
+
+## Self-hosted paste backend
+
+Pastey defaults to the public `paste.rs` service, but the paste endpoint is fully configurable. A [Cloudflare Worker + KV](https://developers.cloudflare.com/workers/) backend is included in `worker/` — it's a paste.rs-compatible service that runs serverless (no always-on server, free tier covers personal use, pastes auto-expire).
+
+### Deploy the worker
+
+```bash
+cd worker
+
+# 1. Install wrangler (Cloudflare CLI)
+npm install
+
+# 2. Create a KV namespace
+npx wrangler kv:namespace create PASTES
+#   Paste the returned id into wrangler.toml → [[kv_namespaces]] → id
+
+# 3. Deploy
+npx wrangler deploy
+```
+
+You'll get a URL like `https://pastey-worker.your-subdomain.workers.dev`. The worker exposes the same API as paste.rs: `POST /` with raw text → `201` + paste URL, `GET /{id}` → raw text.
+
+### Point Pastey at your worker
+
+Edit `app/src/main/res/values/strings.xml` and change the endpoint:
+
+```xml
+<string name="paste_endpoint" translatable="false">https://pastey-worker.your-subdomain.workers.dev/</string>
+```
+
+Rebuild the APK with `./build.sh` and you're running entirely on your own infrastructure.
 
 ## Build and test
 
@@ -76,15 +108,16 @@ For a stable release signer, set `PASTEY_KEYSTORE` to an existing keystore and p
 
 ```text
 app/src/main/       Android source, manifest, and resources
+worker/             Cloudflare Worker for self-hosted paste backend
 scripts/            Termux toolchain setup
 tests/              JVM, manifest, packaging, and APK checks
-build.sh             Portable no-Gradle APK build
-test.sh              Full test and build pipeline
+build.sh            Portable no-Gradle APK build
+test.sh             Full test and build pipeline
 ```
 
 ## Limitations
 
-- `paste.rs` is public, rate-limited, and operated independently of this project.
+- `paste.rs` is public, rate-limited, and operated independently of this project. Deploy the included worker (see [Self-hosted paste backend](#self-hosted-paste-backend)) to use your own backend instead.
 - Custom selection toolbars may hide `ACTION_PROCESS_TEXT` actions.
 - Pastey copies the URL; it deliberately does not replace the selected text.
 
